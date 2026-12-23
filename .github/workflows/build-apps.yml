@@ -77,6 +77,7 @@ jobs:
 
   release:
     needs: [android, windows]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -89,4 +90,4 @@ jobs:
           gh release delete apps --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
           gh release create apps out/*/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Formatos Soporte — última versión" \
-            --notes "Apps sin conexión de la Minuta FOR-ASC-14-00-03 y la Prueba a pie de máquina FOR-DID-01-03-03. Android: Formatos-Soporte-Android.apk. Windows: Portable (sin instalar) o Instalador."
+            --notes "Apps sin conexión de la Minuta FOR-ASC-14-00-03, la Prueba a pie de máquina FOR-DID-01-03-03 y la Cuenta de gastos. Android: Formatos-Soporte-Android.apk. Windows: Portable (sin instalar) o Instalador."

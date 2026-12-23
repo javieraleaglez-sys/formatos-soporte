@@ -1,22 +1,23 @@
 # Formatos de Soporte Técnico — apps para PC y teléfono
 
-Apps que funcionan **sin internet** para llenar, guardar y exportar dos formatos controlados:
+Apps que funcionan **sin internet** para llenar, guardar y exportar tres formatos:
 
 | Formato | Clave |
 |---|---|
 | Minuta de reunión | FOR-ASC-14-00-03 |
 | Pruebas a pie de máquina | FOR-DID-01-03-03 |
+| Cuenta de gastos (comprobación) | Sin clave en el formato original |
 
 | App | Archivo | Cómo se guarda |
 |---|---|---|
-| Windows | `Formatos-Soporte-Portable-1.0.0.exe` (no requiere instalar) o `Formatos-Soporte-Instalador-1.0.0.exe` | Ventana «Guardar como»: eliges carpeta, incluida tu carpeta de OneDrive sincronizada |
+| Windows | `Formatos-Soporte-Portable-1.1.0.exe` (no requiere instalar) o `Formatos-Soporte-Instalador-1.1.0.exe` | Ventana «Guardar como»: eliges carpeta, incluida tu carpeta de OneDrive sincronizada |
 | Android | `Formatos-Soporte-Android.apk` | Se guarda en **Documentos › Formatos Soporte** del teléfono; el botón «Enviar» lo manda a OneDrive, correo o WhatsApp (Word, PDF o .json) |
 
 En ambas apps:
 
 - **Borrador automático:** se guarda en el equipo. No se sube a ningún lado.
 - **Guardar / Abrir (.json):** sirve para pasar un formato a otro equipo o a otra persona.
-- **Exportar Word / PDF:** el Word sale en .docx y el PDF con el encabezado del formato en cada hoja (Minuta en A4, Prueba en carta).
+- **Exportar Word / PDF:** el Word sale en .docx y el PDF con el encabezado del formato en cada hoja (Minuta en A4, Prueba en carta, Cuenta de gastos en carta horizontal).
 - **Reabrir un Word para modificarlo:** cada Word exportado lleva dentro los datos del formato. Con «Abrir» se carga de nuevo en la app para editarlo y volver a exportarlo. Los cambios hechos directamente en Word no se pasan a la app.
 
 ## Para qué sirve este repositorio
@@ -28,7 +29,7 @@ GitHub ya no publica la app como página web. El repositorio solo guarda el cód
 1. Sube al repositorio todo el contenido de esta carpeta, incluidas `app`, `vendor`, `icons`, `fonts` y el archivo `.github/workflows/build-apps.yml`. Si la carpeta `.github` no se sube al arrastrar, créala con **Add file › Create new file**, escribiendo como nombre `.github/workflows/build-apps.yml`, y pega su contenido.
 2. Entra a la pestaña **Actions**, elige **Generar apps** y pulsa **Run workflow**. Tarda de 5 a 10 minutos.
 3. Al terminar, abre la ejecución y, en **Artifacts**, descarga **Formatos-Soporte-Android** y **Formatos-Soporte-Windows**.
-4. Cada vez que subas cambios a la rama main, las apps se vuelven a generar solas.
+4. Cada vez que subas cambios a la rama main, las apps se vuelven a generar solas y se publican en Releases. Al ejecutarlo a mano sobre otra rama, solo se generan para probarlas; no se reemplaza la versión publicada.
 
 ## Instalar en Android
 
@@ -52,6 +53,7 @@ Cada app guarda su propio borrador automático en ese equipo. Para pasar un form
 index.html            Portada para elegir el formato
 minuta.html           Minuta FOR-ASC-14-00-03
 prueba.html           Pruebas a pie de máquina FOR-DID-01-03-03
+gastos.html           Cuenta de gastos
 vendor/               Librerías para generar PDF (jsPDF, autotable) y Word (docx, JSZip)
 icons/                Íconos de la app
 fonts/                Tipografías incluidas (no se descargan de internet)

@@ -1,8 +1,8 @@
 {
   "name": "formatos-soporte",
   "productName": "Formatos Soporte",
-  "version": "1.0.0",
-  "description": "Minuta FOR-ASC-14-00-03 y Prueba a pie de máquina FOR-DID-01-03-03, sin conexión",
+  "version": "1.1.0",
+  "description": "Minuta FOR-ASC-14-00-03, Prueba a pie de máquina FOR-DID-01-03-03 y Cuenta de gastos, sin conexión",
   "author": "Soporte Técnico Flexigrip",
   "main": "electron/main.js",
   "private": true,
