@@ -329,6 +329,7 @@ dialog{overflow:auto}
   .sm table{min-width:520px;display:table}.sm thead{display:table-header-group}.sm tbody{display:table-row-group}
   .sm tr{display:table-row;border:0}.sm td{display:table-cell;border-right:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;padding:4px 6px}
 }
+@media (max-width:640px){#btnXlsx{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="movil.css">
 
@@ -339,10 +340,9 @@ dialog{overflow:auto}
     <a class="btn" href="./" title="Volver a la lista de formatos">← Formatos</a>
     <h1>Cuenta de gastos<small>COMPROBACIÓN DE GASTOS</small></h1>
     <span id="newWrap"><button id="btnNew" type="button">Nueva cuenta</button></span>
-    <label class="btn" for="fileOpen">Abrir cuenta<input id="fileOpen" class="vh" type="file" accept=".json,.docx,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+    <label class="btn" for="fileOpen">Abrir cuenta<input id="fileOpen" class="vh" type="file" accept=".json,.xlsx,.docx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
     <button id="btnSave" type="button">Guardar cuenta<span class="ext">&nbsp;(.json)</span></button>
-    <button id="btnDocx" type="button" class="primary">Exportar Word</button>
-    <button id="btnPdf" type="button" class="primary">Exportar PDF</button>
+    <button id="btnXlsx" type="button" class="primary">Exportar a Excel</button>
     <div id="status" class="status" role="status"></div>
   </div>
 </header>
@@ -371,7 +371,7 @@ dialog{overflow:auto}
       <div class="band"><span>Resumen de distribución</span></div>
       <div class="pf" id="fieldsDias"></div>
       <div id="sumBox"></div>
-      <label class="chk"><input type="checkbox" id="anexo"> Incluir este resumen como anexo en el PDF y el Word</label>
+      <label class="chk"><input type="checkbox" id="anexo"> Incluir las hojas de resumen en el Excel</label>
       <div class="hintline">Con folio de factura = facturado; vacío o NA = no facturado. No valida el comprobante fiscal.</div>
     </section>
 
@@ -445,10 +445,8 @@ dialog{overflow:auto}
   </div>
 </dialog>
 
-<script src="vendor/jspdf.umd.min.js"></script>
-<script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="vendor/docx.umd.js"></script>
+<script src="gastos-excel.js"></script>
 <script>
 (function(){
 const KEY='cuenta-de-gastos-borrador',PERFIL='cuenta-de-gastos-perfil';
@@ -510,7 +508,7 @@ function avisos(){
   return w;
 }
 
-/* ---------- tablas del resumen: las usan la pantalla, el PDF y el Word ---------- */
+/* ---------- tablas del resumen en pantalla ---------- */
 function tablas(){
   const c=calc(),t=[];const mr=r=>[r.n,String(r.k),money(r.t),money(r.f),money(r.s),pct(r.f,r.t)];
   t.push({title:'GASTOS POR CATEGORÍA · FACTURADO Y NO FACTURADO',head:['Categoría','Registros','Importe total','Facturado','No facturado','% facturado'],rows:[...c.cats,c.all].map(mr)});
@@ -593,15 +591,6 @@ window.addEventListener('pagehide',()=>{if(tmr)guardar();});
 /* ---------- nueva ---------- */
 function restoreNew(){$('#newWrap').innerHTML='<button id="btnNew" type="button">Nueva cuenta</button>';bindNew();}
 function bindNew(){$('#btnNew').onclick=()=>{const w=$('#newWrap');w.innerHTML='<span class="confirm">¿Borrar todo? <button type="button" id="yNew" class="primary">Sí, nueva</button><button type="button" id="nNew">No</button></span>';$('#yNew').onclick=()=>{S=blank();renderAll();touch();restoreNew();say('Formato en blanco listo.');};$('#nNew').onclick=restoreNew;};}
-
-/* ---------- datos listos para imprimir ---------- */
-function fmtDate(d){if(!d)return '';const[y,m,da]=d.split('-');return `${da}/${m}/${y}`;}
-const HEADG=['NO.','LUGAR','# FACTURA','TRANSPORTE','HOSPEDAJE','ALIMENTOS','IMPORTE','IVA','TOTAL'];
-const WG=[.055,.24,.15,.09,.085,.085,.1,.09,.105];
-// La persona va junto al lugar, como en el formato de Excel.
-const filasG=c=>c.gs.map((g,i)=>[String(i+1),up(g.lugar).trim()+(g.persona?(g.lugar.trim()?' ':'')+'('+g.persona+')':''),up(g.factura).trim(),...CATS.map(([k])=>g.cat===k?'X':''),money(c0(g.importe)),money(c0(g.iva)),money(totalG(g))]);
-const resumenG=c=>[['TOTAL DE GASTOS GENERALES',money(c.tot)],['TOTAL DE ANTICIPOS',money(c.ant)],[difLabel(c),money(Math.abs(c.dif))],['NO. DE COMPROBANTE DE INGRESOS A CAJA',up(S.ingreso)]];
-const NOTA='EN CONCEPTO DEL GASTO, COLOCAR EN CASO DE TRANSPORTE DESTINO, HOSPEDAJE Y ALIMENTOS # DE PERSONAS Y NOMBRES';
 
 function shrink(file,max=1600){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',0.85));};im.onerror=()=>rej(new Error('img'));im.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -885,7 +874,7 @@ async function nativeSave(filename,blob){
 }
 /* ---------- guardar en la carpeta que elija el usuario ---------- */
 let saveHandle=null;
-const TYPES={pdf:{description:'Documento PDF',accept:{'application/pdf':['.pdf']}},docx:{description:'Documento de Word',accept:{'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx']}},json:{description:'Formato guardado',accept:{'application/json':['.json']}}};
+const TYPES={xlsx:{description:'Libro de Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}},json:{description:'Formato guardado',accept:{'application/json':['.json']}}};
 async function pickTarget(ext){
   saveHandle=null;
   if(isNative())return true;
@@ -893,27 +882,9 @@ async function pickTarget(ext){
   try{saveHandle=await window.showSaveFilePicker({suggestedName:fname(ext),id:'formatos-export',startIn:'documents',types:[TYPES[ext]]});return true;}
   catch(e){if(e&&e.name==='AbortError'){say('Exportación cancelada.');return false;}saveHandle=null;return true;}
 }
-/* ---------- datos de la app dentro del Word, para poder reabrirlo ---------- */
+/* ---------- datos de la app dentro del archivo exportado, para poder reabrirlo ---------- */
 function stateJSON(){return JSON.stringify(Object.assign({},S,{formato:CLAVE,version:1}));}
-async function embedState(blob){
-  if(!window.JSZip)return blob;
-  try{
-    const z=await JSZip.loadAsync(blob);
-    const b64=btoa(unescape(encodeURIComponent(stateJSON())));
-    z.file('customXml/item1.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><formato xmlns="urn:flexigrip:formatos:v1">'+b64+'</formato>');
-    z.file('customXml/itemProps1.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ds:datastoreItem ds:itemID="{6C3C8BC8-F283-45AE-878A-BAB7291924A1}" xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs><ds:schemaRef ds:uri="urn:flexigrip:formatos:v1"/></ds:schemaRefs></ds:datastoreItem>');
-    z.file('customXml/_rels/item1.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps1.xml"/></Relationships>');
-    let ct=await z.file('[Content_Types].xml').async('string');
-    if(!/Extension="xml"/.test(ct))ct=ct.replace('</Types>','<Default Extension="xml" ContentType="application/xml"/></Types>');
-    if(!ct.includes('/customXml/itemProps1.xml'))ct=ct.replace('</Types>','<Override PartName="/customXml/itemProps1.xml" ContentType="application/vnd.openxmlformats-officedocument.customXmlProperties+xml"/></Types>');
-    z.file('[Content_Types].xml',ct);
-    let rels=await z.file('word/_rels/document.xml.rels').async('string');
-    if(!rels.includes('customXml/item1.xml'))rels=rels.replace('</Relationships>','<Relationship Id="rIdFormatoDatos" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../customXml/item1.xml"/></Relationships>');
-    z.file('word/_rels/document.xml.rels',rels);
-    return await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
-  }catch(e){console.error(e);return blob;}
-}
-async function readDocxState(f){
+async function leerEstado(f){
   const z=await JSZip.loadAsync(f);
   for(const n of Object.keys(z.files)){
     if(!/^customXml\/item\d+\.xml$/i.test(n))continue;
@@ -923,7 +894,7 @@ async function readDocxState(f){
   }
   return null;
 }
-function mimeOf(n){return /\.pdf$/i.test(n)?'application/pdf':/\.docx$/i.test(n)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'application/json';}
+function mimeOf(n){return /\.xlsx$/i.test(n)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/json';}
 function plainDownload(blob,filename){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}
 function showShare(file){
   const el=$('#shareSheet'),err=$('#ssErr');el.querySelector('.ss-name').textContent=file.name;err.textContent='';err.classList.remove('bad');el.hidden=false;
@@ -950,68 +921,30 @@ async function offer(filename,data){
 $('#btnSave').onclick=async()=>{if(!await pickTarget('json'))return;offer(fname('json'),stateJSON());};
 $('#fileOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{let txt;
-    if(/\.docx$/i.test(f.name)){txt=await readDocxState(f);if(txt===null){say('Ese Word no trae los datos de la app. Solo se pueden abrir para editar los Word exportados con esta aplicación.','err');return;}}
-    else if(/\.doc$/i.test(f.name)){say('Los archivos .doc antiguos no se pueden abrir aquí. Usa un Word (.docx) exportado con esta aplicación o el archivo .json.','err');return;}
+    // Los .docx son de versiones anteriores, que exportaban a Word.
+    if(/\.(xlsx|docx)$/i.test(f.name)){txt=await leerEstado(f);if(txt===null){say('Ese archivo no trae los datos de la app. Solo se pueden abrir los que exportó esta aplicación.','err');return;}}
+    else if(/\.(xls|doc|pdf)$/i.test(f.name)){say('Ese tipo de archivo no se puede abrir aquí. Usa un Excel exportado con esta aplicación o el archivo .json.','err');return;}
     else txt=await f.text();
     const d=JSON.parse(txt);
     if(d&&d.formato&&d.formato!==CLAVE){say('Ese archivo es del formato '+d.formato+'. Ábrelo desde ese formato en la portada.','err');return;}
     if(!d||!Array.isArray(d.gastos)||!Array.isArray(d.participantes))throw 0;
     S=Object.assign(blank(),d);delete S.formato;delete S.version;renderAll();touch();say('Abierto para editar: '+f.name,'ok');
-  }catch(err){say('No se pudo abrir ese archivo. Usa un .json o un Word exportado con esta aplicación.','err');}};
+  }catch(err){say('No se pudo abrir ese archivo. Usa un .json o un Excel exportado con esta aplicación.','err');}};
 
-/* ---------- PDF ---------- */
+/* ---------- Excel ---------- */
 function imgSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([300,100]);i.src=src;});}
-$('#btnPdf').onclick=async()=>{
-  if(!await pickTarget('pdf'))return;
-  const b=$('#btnPdf');b.disabled=true;say('Generando PDF…');
+$('#btnXlsx').onclick=async()=>{
+  if(!await pickTarget('xlsx'))return;
+  const b=$('#btnXlsx');b.disabled=true;say('Generando Excel…');
   try{
-    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'letter',orientation:'landscape'});
-    const c=calc(),L=14,PW=279.4,PH=215.9,W=PW-2*L,R=PW-L,TOP=34,BOT=PH-12;let y=TOP;
-    const ink=[17,20,24],rule=[43,47,51];doc.setTextColor(...ink);doc.setDrawColor(...rule);doc.setLineWidth(0.25);
-    const need=h=>{if(y+h>BOT){doc.addPage('letter','landscape');y=TOP;}};
-    const st={font:'helvetica',fontSize:8.5,textColor:ink,lineColor:rule,lineWidth:0.25,valign:'middle'};
-    const hs={fillColor:[201,201,201],textColor:ink,fontStyle:'bold',halign:'center'};
-    const mg={left:L,right:L,top:TOP,bottom:PH-BOT};
-    // campos con línea, como el formato
-    const campos=fs=>{doc.setFontSize(9);let x=L;
-      const cs=fs.map(([l,v,f])=>{const w=W*f;doc.setFont('helvetica','bold');const lw=doc.getTextWidth(l+': ')+1;doc.setFont('helvetica','normal');return{l,w,lw,t:doc.splitTextToSize(v||' ',w-lw-4)};});
-      const h=Math.max(...cs.map(k=>k.t.length))*4.2+3;need(h);
-      cs.forEach(k=>{doc.setFont('helvetica','bold');doc.text(k.l+':',x,y+3.5);doc.setFont('helvetica','normal');doc.text(k.t,x+k.lw,y+3.5);doc.line(x+k.lw,y+h-1.8,x+k.w-3,y+h-1.8);x+=k.w;});y+=h;};
-    campos([['NOMBRE',up(S.nombre),.48],['NO. NÓMINA',up(S.nomina),.2],['DEPTO',up(S.depto),.32]]);
-    campos([['DEL',fmtDate(S.del),.3],['AL',fmtDate(S.al),.3],['IMPORTE',money(c.tot),.4]]);
-    campos([['CONCEPTO DE GASTOS',up(S.concepto),1]]);
-    y+=1;doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text(NOTA,L,y+2.5);y+=4;
-    const al={0:'center',3:'center',4:'center',5:'center',6:'right',7:'right',8:'right'};
-    doc.autoTable({startY:y,margin:mg,theme:'grid',head:[HEADG],body:filasG(c),
-      foot:[[{content:'TOTALES',colSpan:6,styles:{halign:'right'}},money(c.imp),money(c.iva),money(c.tot)]],showFoot:'lastPage',rowPageBreak:'avoid',
-      styles:Object.assign({minCellHeight:7},st),headStyles:Object.assign({},hs,{fontSize:7.5,cellPadding:1.2}),footStyles:{fillColor:[255,255,255],textColor:ink,fontStyle:'bold',halign:'right'},
-      columnStyles:Object.fromEntries(WG.map((w,i)=>[i,{cellWidth:W*w,halign:al[i]||'left'}]))});
-    y=doc.lastAutoTable.finalY+5;
-    need(28+38);
-    doc.autoTable({startY:y,margin:{left:L+W*.3,right:L+W*.2,top:TOP,bottom:PH-BOT},theme:'grid',body:resumenG(c),styles:Object.assign({},st,{fontSize:9}),columnStyles:{0:{fontStyle:'bold',cellWidth:W*.34},1:{halign:'right',cellWidth:W*.16}}});
-    y=doc.lastAutoTable.finalY+5;need(34);
-    const sg=await Promise.all(S.participantes.map(p=>p.firma?imgSize(p.firma):null));const cw=W/3;
-    ROLES.forEach((r,i)=>{const x=L+cw*i,p=S.participantes[i];doc.setFillColor(201,201,201);doc.rect(x,y,cw,6,'FD');doc.rect(x,y+6,cw,24);
-      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(r,x+cw/2,y+4.2,{align:'center'});
-      if(sg[i]){const k=Math.min((cw-8)/sg[i][0],15/sg[i][1]);doc.addImage(p.firma,p.firma.startsWith('data:image/png')?'PNG':'JPEG',x+(cw-sg[i][0]*k)/2,y+7+(15-sg[i][1]*k)/2,sg[i][0]*k,sg[i][1]*k);}
-      doc.setFont('helvetica','normal');doc.line(x+8,y+23,x+cw-8,y+23);doc.text(doc.splitTextToSize(up(p.nombre),cw-8).slice(0,1),x+cw/2,y+27.5,{align:'center'});});
-    if(S.anexo!==false){
-      doc.addPage('letter','landscape');y=TOP;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('ANEXO · RESUMEN DE DISTRIBUCIÓN',L+W/2,y+3,{align:'center'});y+=8;
-      for(const t of tablas()){need(12+6.5*(Math.min(t.rows.length,14)+1));doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text(t.title,L,y+3);y+=5;
-        doc.autoTable({startY:y,margin:mg,theme:'grid',head:[t.head],body:t.rows,styles:Object.assign({halign:'right'},st),headStyles:hs,columnStyles:{0:{halign:'left',cellWidth:W*.22}},didParseCell:d=>{if(d.section==='body'&&!t.noTotal&&d.row.index===t.rows.length-1)d.cell.styles.fontStyle='bold';}});
-        y=doc.lastAutoTable.finalY+6;}
-      doc.setFont('helvetica','italic');doc.setFontSize(7.5);need(5);doc.text('Con folio de factura = facturado; vacío o NA = no facturado. No valida el comprobante fiscal.',L,y+2);
-    }
-    selectBF(null);
-    const bi=await boardImages();
-    bi.forEach((m,i)=>{doc.addPage('letter','portrait');const w0=215.9-2*L,y0=TOP+8,mh=279.4-12-y0;let w=w0,h=w*m.h/m.w;if(h>mh){h=mh;w=h*m.w/m.h;}
-      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...ink);doc.text('COMPROBANTES'+(bi.length>1?` (HOJA ${i+1} DE ${bi.length})`:''),215.9/2,TOP+4,{align:'center'});
-      const x=(215.9-w)/2;doc.addImage(m.src,'JPEG',x,y0,w,h);doc.setDrawColor(...rule);doc.setLineWidth(0.25);doc.rect(x,y0,w,h);});
-    const logo=$('#logoImg').src,[lw,lh]=await imgSize(logo),N=doc.getNumberOfPages();const k=Math.min(38/lw,19/lh);
-    for(let p=1;p<=N;p++){doc.setPage(p);const pw=doc.internal.pageSize.getWidth();doc.addImage(logo,'JPEG',L,9,lw*k,lh*k);doc.setTextColor(...ink);
-      doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('CUENTA DE GASTOS',pw/2,21,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(`Página ${p} de ${N}`,pw-L,21,{align:'right'});}
-    await offer(fname('pdf'),doc.output('blob'));
-  }catch(e){console.error(e);say('No se pudo generar el PDF. Revisa que las imágenes sean JPG o PNG e inténtalo de nuevo.','err');}
+    const c=calc(),t=v=>up(v).trim();selectBF(null);
+    const firmas=await Promise.all(S.participantes.map(async p=>{const[w,h]=p.firma?await imgSize(p.firma):[0,0];return{nombre:t(p.nombre),src:p.firma,w,h};}));
+    const names=personas();c.gs.forEach(g=>{if(g.persona&&!names.includes(g.persona))names.push(g.persona);});
+    const blob=await window.excelGastos({nombre:t(S.nombre),nomina:t(S.nomina),depto:t(S.depto),del:S.del,al:S.al,concepto:t(S.concepto),anticipo:c.ant,ingreso:t(S.ingreso),personas:names,
+      gastos:c.gs.map(g=>({lugar:t(g.lugar),persona:g.persona,factura:t(g.factura),cat:g.cat,taxi:g.taxi,importe:c0(g.importe),iva:c0(g.iva)})),
+      ppd:num(S.ppd),dias:num(S.dias),ultimo:num(S.ultimo),resumen:S.anexo!==false,firmas,fotos:await boardImages(),estado:stateJSON()});
+    await offer(fname('xlsx'),blob);
+  }catch(e){console.error(e);say('No se pudo generar el Excel. Inténtalo de nuevo; si persiste, usa «Guardar cuenta» para no perder tus datos.','err');}
   finally{b.disabled=false;}
 };
 
@@ -1040,62 +973,6 @@ async function boardImages(){
   }
   return out;
 }
-
-/* ---------- Word ---------- */
-function bytes(dataUrl){const b=atob(dataUrl.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
-$('#btnDocx').onclick=async()=>{
-  if(!await pickTarget('docx'))return;
-  const btn=$('#btnDocx');btn.disabled=true;say('Generando Word…');
-  try{
-    const D=window.docx;if(!D)throw new Error('docx');
-    const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,Header,PageNumber,AlignmentType,ShadingType,BorderStyle,VerticalAlign,TableLayoutType,PageOrientation,TabStopType}=D;
-    const A=AlignmentType,FONT='Arial',c=calc(),TW=14240,TP=10640;
-    const bd={style:BorderStyle.SINGLE,size:6,color:'2B2F33'},borders={top:bd,bottom:bd,left:bd,right:bd};
-    const NB={style:BorderStyle.NONE,size:0,color:'FFFFFF'},nb={top:NB,bottom:NB,left:NB,right:NB},linea={top:NB,left:NB,right:NB,bottom:bd};
-    const T=(t,o={})=>new TextRun({text:t,font:FONT,size:o.size||17,bold:!!o.b,italics:!!o.i});
-    const P=(ch,o={})=>new Paragraph({children:Array.isArray(ch)?ch:[ch],alignment:o.align,keepNext:!!o.keep,spacing:{before:o.before||0,after:o.after||0}});
-    const C=(ch,w,o={})=>new TableCell({children:Array.isArray(ch)?ch:[ch],width:{size:w,type:WidthType.DXA},columnSpan:o.span,borders:o.bd||borders,verticalAlign:VerticalAlign.CENTER,shading:o.fill?{type:ShadingType.CLEAR,color:'auto',fill:o.fill}:undefined,margins:{top:50,bottom:50,left:80,right:80}});
-    const tabla=(ws,rows,o={})=>new Table({width:{size:ws.reduce((a,b)=>a+b,0),type:WidthType.DXA},layout:TableLayoutType.FIXED,columnWidths:ws,alignment:o.align,rows});
-    const H=(t,w)=>C(P(T(t,{b:true,size:16}),{align:A.CENTER,keep:true}),w,{fill:'C9C9C9'});
-    const logo=$('#logoImg').src,[lw,lh]=await imgSize(logo);
-    const enc=tw=>{const ws=[Math.round(tw*.22),tw-2*Math.round(tw*.22),Math.round(tw*.22)];return new Header({children:[tabla(ws,[new TableRow({children:[
-      C(P(new ImageRun({data:bytes(logo),transformation:{width:120,height:Math.round(120*lh/lw)}})),ws[0],{bd:nb}),
-      C(P(T('CUENTA DE GASTOS',{b:true,size:30}),{align:A.CENTER}),ws[1],{bd:nb}),
-      C(P(new TextRun({font:FONT,size:16,children:['Página ',PageNumber.CURRENT,' de ',PageNumber.TOTAL_PAGES]}),{align:A.RIGHT}),ws[2],{bd:nb})]})]),P(T(''))]});};
-    const body=[];
-    const campos=fs=>{const ws=[],cells=[];fs.forEach(([l,v,a,b])=>{const w1=Math.round(TW*a),w2=Math.round(TW*b);ws.push(w1,w2);cells.push(C(P(T(l+':',{b:true})),w1,{bd:nb}),C(P(T(v||'')),w2,{bd:linea}));});body.push(tabla(ws,[new TableRow({children:cells})]));};
-    campos([['NOMBRE',up(S.nombre),.09,.37],['NO. NÓMINA',up(S.nomina),.11,.1],['DEPTO',up(S.depto),.08,.25]]);
-    campos([['DEL',fmtDate(S.del),.06,.24],['AL',fmtDate(S.al),.05,.25],['IMPORTE',money(c.tot),.1,.3]]);
-    campos([['CONCEPTO DE GASTOS',up(S.concepto),.2,.8]]);
-    body.push(P(T(NOTA,{b:true,size:13}),{before:120,after:40}));
-    const ws=WG.map(w=>Math.round(TW*w)),al=[A.CENTER,A.LEFT,A.LEFT,A.CENTER,A.CENTER,A.CENTER,A.RIGHT,A.RIGHT,A.RIGHT];
-    body.push(tabla(ws,[new TableRow({tableHeader:true,children:HEADG.map((h,i)=>H(h,ws[i]))}),
-      ...filasG(c).map(r=>new TableRow({cantSplit:true,children:r.map((v,i)=>C(P(T(v),{align:al[i]}),ws[i]))})),
-      new TableRow({children:[C(P(T('TOTALES',{b:true}),{align:A.RIGHT}),ws.slice(0,6).reduce((a,b)=>a+b,0),{span:6}),...[c.imp,c.iva,c.tot].map((v,i)=>C(P(T(money(v),{b:true}),{align:A.RIGHT}),ws[6+i]))]})]));
-    body.push(P(T(''),{after:120}));
-    body.push(tabla([5200,2400],resumenG(c).map(([l,v])=>new TableRow({cantSplit:true,children:[C(P(T(l,{b:true}),{keep:true}),5200),C(P(T(v),{align:A.RIGHT,keep:true}),2400)]})),{align:A.CENTER}));
-    body.push(P(T(''),{after:120,keep:true}));
-    const sw=[4746,4747,4747];
-    const firmas=await Promise.all(S.participantes.map(async(p,i)=>{let s=P(T(''),{before:500,keep:true});if(p.firma){const[w,h]=await imgSize(p.firma),k=Math.min(200/w,55/h);s=P(new ImageRun({data:bytes(p.firma),transformation:{width:Math.round(w*k),height:Math.round(h*k)}}),{align:A.CENTER,keep:true});}
-      return C([s,P(T(up(p.nombre)),{align:A.CENTER,before:60})],sw[i]);}));
-    body.push(tabla(sw,[new TableRow({cantSplit:true,children:ROLES.map((r,i)=>H(r,sw[i]))}),new TableRow({cantSplit:true,children:firmas})]));
-    if(S.anexo!==false){
-      body.push(new Paragraph({pageBreakBefore:true,alignment:A.CENTER,children:[T('ANEXO · RESUMEN DE DISTRIBUCIÓN',{b:true,size:22})],spacing:{after:120}}));
-      for(const t of tablas()){const n=t.head.length,w1=Math.round(TW*.22),wr=Math.floor((TW-w1)/(n-1)),tw=[w1,...Array(n-1).fill(wr)];
-        body.push(P(T(t.title,{b:true}),{before:160,after:60,keep:true}));
-        body.push(tabla(tw,[new TableRow({tableHeader:true,cantSplit:true,children:t.head.map((h,i)=>H(h,tw[i]))}),...t.rows.map((r,j)=>{const u=j===t.rows.length-1,b=u&&!t.noTotal;return new TableRow({cantSplit:true,children:r.map((v,i)=>C(P(T(v,{b}),{align:i?A.RIGHT:A.LEFT,keep:!u}),tw[i]))});})]));}
-      body.push(P(T('Con folio de factura = facturado; vacío o NA = no facturado. No valida el comprobante fiscal.',{i:true,size:15}),{before:100}));
-    }
-    selectBF(null);
-    const bi=await boardImages();
-    const sections=[{properties:{page:{size:{width:12240,height:15840,orientation:PageOrientation.LANDSCAPE},margin:{top:1900,bottom:700,left:800,right:800,header:450}}},headers:{default:enc(TW)},children:body}];
-    if(bi.length)sections.push({properties:{page:{size:{width:12240,height:15840},margin:{top:1900,bottom:700,left:800,right:800,header:450}}},headers:{default:enc(TP)},
-      children:bi.flatMap((m,i)=>[new Paragraph({pageBreakBefore:i>0,alignment:A.CENTER,children:[T('COMPROBANTES'+(bi.length>1?` (HOJA ${i+1} DE ${bi.length})`:''),{b:true,size:20})],spacing:{after:80}}),P(new ImageRun({data:bytes(m.src),transformation:{width:660,height:Math.round(660*m.h/m.w)}}),{align:A.CENTER})])});
-    const doc=new Document({creator:'Formatos Soporte',title:'Cuenta de gastos',styles:{default:{document:{run:{font:FONT,size:17}}}},sections});
-    const blob=await embedState(await Packer.toBlob(doc));await offer(fname('docx'),blob);
-  }catch(e){console.error(e);say('No se pudo generar el archivo de Word. Inténtalo de nuevo; si persiste, usa «Exportar PDF».','err');}
-  finally{btn.disabled=false;}
-};
 
 renderAll();bindNew();
 let previo=null;try{previo=JSON.parse(localStorage.getItem(KEY));}catch(e){}

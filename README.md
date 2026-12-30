@@ -10,16 +10,17 @@ Apps que funcionan **sin internet** para llenar, guardar y exportar tres formato
 
 | App | Archivo | Cómo se guarda |
 |---|---|---|
-| Windows | `Formatos-Soporte-Portable-1.2.0.exe` (no requiere instalar) o `Formatos-Soporte-Instalador-1.2.0.exe` | Ventana «Guardar como»: eliges carpeta, incluida tu carpeta de OneDrive sincronizada |
-| Android | `Formatos-Soporte-Android.apk` | Se guarda en **Documentos › Formatos Soporte** del teléfono; el botón «Enviar» lo manda a OneDrive, correo o WhatsApp (Word, PDF o .json) |
+| Windows | `Formatos-Soporte-Portable-1.4.0.exe` (no requiere instalar) o `Formatos-Soporte-Instalador-1.4.0.exe` | Ventana «Guardar como»: eliges carpeta, incluida tu carpeta de OneDrive sincronizada |
+| Android | `Formatos-Soporte-Android.apk` | Se guarda en **Documentos › Formatos Soporte** del teléfono; el botón «Enviar» lo manda a OneDrive, correo o WhatsApp (Word, PDF, Excel o .json) |
 
 En ambas apps:
 
 - **Borrador automático:** se guarda en el equipo. No se sube a ningún lado.
 - **Guardar / Abrir (.json):** sirve para pasar un formato a otro equipo o a otra persona.
-- **Exportar Word / PDF:** el Word sale en .docx y el PDF con el encabezado del formato en cada hoja (Minuta en A4, Prueba en carta, Cuenta de gastos en carta horizontal).
+- **Exportar Word / PDF (Minuta y Prueba):** el Word sale en .docx y el PDF con el encabezado del formato en cada hoja (Minuta en A4, Prueba en carta).
+- **Exportar a Excel (Cuenta de gastos):** sale en .xlsx con la distribución del formato COMPROBACION DE GASTOS, sus fórmulas, las firmas, las hojas de resumen y las fotos de los comprobantes.
 - **Editar imágenes:** en las evidencias, «Editar imagen» permite marcar (flechas, figuras y texto), cambiar el tamaño y girar la foto 90° a la izquierda o a la derecha. La foto original se conserva.
-- **Reabrir un Word para modificarlo:** cada Word exportado lleva dentro los datos del formato. Con «Abrir» se carga de nuevo en la app para editarlo y volver a exportarlo. Los cambios hechos directamente en Word no se pasan a la app.
+- **Reabrir un Word o Excel para modificarlo:** cada archivo exportado lleva dentro los datos del formato. Con «Abrir» se carga de nuevo en la app para editarlo y volver a exportarlo. Los cambios hechos directamente en Word o Excel no se pasan a la app.
 
 ## Para qué sirve este repositorio
 
@@ -55,6 +56,7 @@ index.html            Portada para elegir el formato
 minuta.html           Minuta FOR-ASC-14-00-03
 prueba.html           Pruebas a pie de máquina FOR-DID-01-03-03
 gastos.html           Cuenta de gastos
+gastos-excel.js       Plantilla y generador del Excel de la Cuenta de gastos (sin datos personales)
 vendor/               Librerías para generar PDF (jsPDF, autotable) y Word (docx, JSZip)
 icons/                Íconos de la app
 fonts/                Tipografías incluidas (no se descargan de internet)
