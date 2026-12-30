@@ -194,7 +194,7 @@ dialog::backdrop{background:rgba(10,20,30,.5)}
 dialog{overflow:auto}
 .touch-only{display:none!important}
 @media (any-pointer:coarse){.touch-only{display:inline-flex!important}.desk-only{display:none!important}span.touch-only{display:inline!important}}
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   .bar{position:static}
   .bar-in{gap:6px}
   .bar h1{width:100%}
@@ -244,6 +244,7 @@ dialog{overflow:auto}
 .pf{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));column-gap:10px;row-gap:2px}
 .pfc{display:flex;align-items:baseline;gap:6px;min-width:0;padding:3px 0}
 .pfc label{font:700 12px var(--f-ui);white-space:nowrap;letter-spacing:.01em}
+.pfc textarea{border-bottom:1px dashed #c3cad1;field-sizing:content;min-height:1.7em;resize:none}
 .pfc input{border-bottom:1px dashed #c3cad1!important;text-transform:none}
 .sub-title{text-align:center;font:700 12.5px var(--f-ui);letter-spacing:.03em;margin:4px 0 6px}
 .pr th{background:var(--head)}
@@ -254,7 +255,7 @@ dialog{overflow:auto}
 .rt.short{min-height:90px}
 #partBody textarea,#prBody textarea{field-sizing:content;min-height:1.7em;resize:none}
 .tw th{background:var(--head)}
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   .pf{grid-template-columns:1fr}
   .pfc{grid-column:auto!important;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid #e3e7eb;padding:6px 0}
   .band{justify-content:flex-start;flex-wrap:wrap;gap:6px;padding:4px 8px}
@@ -274,6 +275,7 @@ dialog{overflow:auto}
 .ss .ss-err.bad{color:var(--danger)}
 .ss .ss-hint{font-size:12px;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="movil.css">
 
 </head>
 <body>
@@ -438,12 +440,14 @@ const sample=()=>Object.assign(blank(),{fecha:'2026-08-12',inicio:'11:00',final:
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 function fmtDateLong(d){if(!d)return '';const[y,m,da]=d.split('-');return `${+da} DE ${MESES[+m-1]} ${y}`;}
 function fieldVal(k){return k==='fecha'?fmtDateLong(S.fecha):(S[k]||'');}
+// textos largos: crecen en pantalla para verse completos, pero siguen siendo un solo renglón de datos
+const LARGOS=new Set(['cliente','diseno','estructura','sello','envasado','uso','capacidad']);
 function buildFields(){
   [['#fields1',ROWS1],['#fields2',ROWS2]].forEach(([sel,rows])=>{const box=$(sel);box.innerHTML='';
     rows.forEach(row=>{let used=0;row.forEach(([lab,k,fr],i)=>{const span=i===row.length-1?20-used:Math.round(fr*20);used+=span;
       const c=document.createElement('div');c.className='pfc';c.style.gridColumn='span '+span;
       const type=k==='fecha'?'date':(k==='inicio'||k==='final')?'time':'text';
-      c.innerHTML=`<label for="f_${k}">${lab}:</label><input id="f_${k}" data-k="${k}" type="${type}">`;box.append(c);});});});
+      c.innerHTML=`<label for="f_${k}">${lab}:</label>${LARGOS.has(k)?`<textarea id="f_${k}" data-k="${k}" class="una" rows="1"></textarea>`:`<input id="f_${k}" data-k="${k}" type="${type}">`}`;box.append(c);});});});
 }
 buildFields();
 let S;
@@ -451,7 +455,7 @@ try{const raw=localStorage.getItem(KEY); S=raw?JSON.parse(raw):sample();}catch(e
 
 /* ---------- render ---------- */
 function bindFields(){
-  document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]||''; el.oninput=()=>{S[el.dataset.k]=el.value;touch();};});
+  document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]||''; el.oninput=()=>{if(el.classList.contains('una')&&/[\r\n]/.test(el.value))el.value=el.value.replace(/\s*[\r\n]+\s*/g,' ');S[el.dataset.k]=el.value;touch();};if(el.classList.contains('una'))el.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};});
   $('#resumen').innerHTML=S.resumen||'';$('#acuerdos').innerHTML=S.acuerdos||'';
   normalizeFigs();
   $('#exampleNote').hidden=!S.ejemplo;

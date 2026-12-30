@@ -95,6 +95,7 @@ td.x{width:34px;text-align:center;padding:0}
 .sig{display:flex;align-items:center;gap:6px;min-height:40px}
 .sig img{height:38px;max-width:150px;object-fit:contain}
 .sig button{font:600 11.5px var(--f-ui);padding:4px 8px;border:1px dashed var(--hint);background:transparent;color:var(--ink);border-radius:4px}
+textarea.una{field-sizing:content;min-height:1.7em;resize:none}
 .comp td{height:52px}
 .comp textarea{min-height:44px}
 
@@ -194,7 +195,7 @@ dialog::backdrop{background:rgba(10,20,30,.5)}
 dialog{overflow:auto}
 .touch-only{display:none!important}
 @media (any-pointer:coarse){.touch-only{display:inline-flex!important}.desk-only{display:none!important}span.touch-only{display:inline!important}}
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   .bar{position:static}
   .bar-in{gap:6px}
   .bar h1{width:100%}
@@ -246,6 +247,7 @@ dialog{overflow:auto}
 .ss .ss-err.bad{color:var(--danger)}
 .ss .ss-hint{font-size:12px;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="movil.css">
 
 </head>
 <body>
@@ -280,8 +282,8 @@ dialog{overflow:auto}
       <div class="cell tema"><label for="f_tema">Tema:</label><textarea id="f_tema" data-k="tema" rows="2" placeholder="Asunto de la reunión"></textarea></div>
       <div class="cell"><label for="f_fecha">Fecha:</label><input id="f_fecha" data-k="fecha" type="date"></div>
       <div class="cell"><div class="sub"><label for="f_inicio">Inicio:</label><input id="f_inicio" data-k="inicio" type="time"></div><div class="sub"><label for="f_final">Final:</label><input id="f_final" data-k="final" type="time"></div></div>
-      <div class="cell last"><label for="f_coordina">Coordina:</label><input id="f_coordina" data-k="coordina" type="text" placeholder="Quién coordina"></div>
-      <div class="cell last span2"><label for="f_lugar">Lugar:</label><input id="f_lugar" data-k="lugar" type="text" placeholder="Sala, planta o enlace"></div>
+      <div class="cell last"><label for="f_coordina">Coordina:</label><textarea id="f_coordina" data-k="coordina" class="una" rows="1" placeholder="Quién coordina"></textarea></div>
+      <div class="cell last span2"><label for="f_lugar">Lugar:</label><textarea id="f_lugar" data-k="lugar" class="una" rows="1" placeholder="Sala, planta o enlace"></textarea></div>
     </div>
 
     <section>
@@ -399,7 +401,7 @@ try{const raw=localStorage.getItem(KEY); S=raw?JSON.parse(raw):sample();}catch(e
 
 /* ---------- render ---------- */
 function bindFields(){
-  document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]||''; el.oninput=()=>{S[el.dataset.k]=el.value;touch();};});
+  document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]||''; el.oninput=()=>{if(el.classList.contains('una')&&/[\r\n]/.test(el.value))el.value=el.value.replace(/\s*[\r\n]+\s*/g,' ');S[el.dataset.k]=el.value;touch();};if(el.classList.contains('una'))el.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};});
   $('#resumen').innerHTML=S.resumen||'';
   normalizeFigs();
   $('#exampleNote').hidden=!S.ejemplo;

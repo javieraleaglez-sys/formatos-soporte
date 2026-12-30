@@ -1,0 +1,145 @@
+/* Vista en teléfono: solo acomoda la pantalla. No cambia datos ni exportaciones.
+   No tocar aquí .board ni .bf: el PDF y el Word se generan midiendo esa hoja en pantalla. */
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
+  :root{--campo:#7f8b98;--caja:#c3ccd5;--hint:#66727f}
+
+  /* barra de acciones */
+  .bar-in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .bar-in>*{grid-column:span 2;min-width:0}
+  .bar .btn,.bar button{min-height:44px;width:100%;justify-content:center;text-align:center;padding:6px 4px;font-size:13px;line-height:1.2;border-radius:8px}
+  .bar h1{grid-column:span 4;width:auto;font-size:16px;line-height:1.25}
+  .bar #btnDocx,.bar #btnPdf{grid-column:span 3;font-size:14.5px}
+  .bar #newWrap:has(.confirm){grid-column:1/-1}
+  .bar #newWrap:has(.confirm)~:is(label.btn,#btnSave){grid-column:span 3}
+  .bar .confirm{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;font-size:14px}
+  .bar .status{grid-column:1/-1}
+  .bar .status button{width:auto;padding:6px 14px;margin-left:6px}
+
+  /* encabezado del formato: logotipo y título juntos, clave en un solo renglón */
+  .hdr{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .hdr .logo{grid-column:auto;border-right:1.5px solid var(--rule)!important;border-bottom:0}
+  .hdr .logo img{width:100%;max-width:120px}
+  .hdr .mid{border-right:0}
+  .hdr .mid .s{text-align:center;padding:6px 4px;font-size:14px;line-height:1.25;letter-spacing:.03em}
+  .hdr .mid .t{padding:6px 4px}
+  .hdr .meta{grid-column:1/-1;border-top:1.5px solid var(--rule);font-size:12.5px}
+  .hdr .meta .r{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+
+  /* campos: recuadro visible, letra de 16 px y alto cómodo para el dedo */
+  .sheet :is(input[type=text],input[type=date],input[type=time],textarea,select),
+  .dlg input[type=text]{display:block;width:100%!important;min-height:48px;margin:0;padding:11px 12px;font-size:16px;line-height:1.5;border:1px solid var(--campo)!important;border-radius:8px}
+  .sheet :is(input[type=text],input[type=date],input[type=time],textarea,select){background-color:#fff;color:var(--ink)}
+  .sheet textarea{field-sizing:content;resize:none}
+  .sheet :is(input,textarea,select):focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)!important}
+  .sheet input.bad{background-color:#fde8ec;border-color:#c2334d!important}
+  .sheet .pfc label,.sheet .cell label,.sheet .tw td[data-l]::before{display:block;font:600 13px/1.3 var(--f-ui);letter-spacing:.01em;color:#3d4752;margin:0 0 5px;white-space:normal}
+
+  /* datos generales: dos columnas solo para los datos cortos */
+  .pf{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  .pf .pfc{grid-column:1/-1!important;border:0;padding:0;justify-content:flex-end}
+  .pf .pfc:has(:is(#f_inicio,#f_final,#f_producto,#f_pedido,#f_calibre,#f_cofExt,#f_cofInt,#f_maquina,#f_otr,#f_wvtr,#f_del,#f_al)){grid-column:auto!important}
+  .pfc output{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:8px;background:#eef1f4;font-size:18px}
+  .grid{border:0;gap:14px}
+  .grid .cell{border:0!important;padding:0;gap:0}
+  .cell:has(>.sub){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cell .sub{display:block}
+
+  /* títulos de sección */
+  .band{flex-wrap:wrap;gap:8px;padding:8px 10px;min-height:44px;font-size:14.5px;border-bottom:1px solid var(--rule)}
+  .band+*{border-top:0}
+  .band+.tw,.band+.pf{margin-top:12px}
+  .band button,.band label.bandbtn{min-height:40px;padding:6px 12px;font-size:13.5px;border-radius:8px;background:#fff!important;color:#111418!important;border-color:rgba(0,0,0,.3)!important;justify-content:center;white-space:nowrap}
+  .band>button{margin-left:auto}
+  .band>.band-acts{width:100%;display:flex;flex-wrap:wrap;justify-content:stretch;gap:8px}
+  .band>.band-acts>*{flex:1 1 auto;padding:6px 8px}
+  .sub-title{font-size:15px;margin:4px 0 10px}
+  .hintline,.ed-hint{font-size:13px;line-height:1.45;margin-top:8px}
+  .hintline{color:#5a6876}
+
+  /* participantes, pruebas, compromisos y gastos: una tarjeta numerada por registro */
+  .sheet .tw tbody{display:grid;gap:12px;counter-reset:reg}
+  .sheet .tw tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;padding:0 12px 14px;border:1px solid var(--caja);border-radius:10px;background:#fff;counter-increment:reg;overflow:hidden}
+  .sheet .tw tr::before{grid-column:1/-1;margin:0 -12px;padding:0 12px;min-height:44px;display:flex;align-items:center;background:#eef1f4;border-bottom:1px solid var(--caja);font:700 14px var(--f-ui);content:"Registro " counter(reg)}
+  #partBody tr::before{content:"Participante " counter(reg)!important}
+  #prBody tr::before{content:"Prueba " counter(reg)!important}
+  #compBody tr::before{content:"Compromiso " counter(reg)!important}
+  #gBody tr::before{content:"Gasto " counter(reg)!important}
+  .sheet .tw td{grid-column:1/-1;padding:0;min-width:0}
+  .sheet .tw td.n{display:none}
+  .sheet .tw td.x{grid-column:auto;top:0;right:0;width:auto}
+  .sheet .del{width:48px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#5a6876}
+  .sheet #partBody td[data-l="Firma"]{order:2}
+
+  /* opciones: toda la casilla responde al toque, no solo el cuadro */
+  .sheet .tw td.ckc{grid-column:span 2;display:flex!important;flex-direction:column-reverse;align-items:center;justify-content:center;gap:5px;position:relative;width:auto;min-height:64px;margin:0;padding:8px 2px;border:1px solid var(--campo)!important;border-radius:8px;text-align:center}
+  .sheet .tw td.ckc::before{margin:0;font-size:12px}
+  .sheet .tw td.ckc:has(input:checked){background:#e2f2fa;border-color:#0a7fb0!important;box-shadow:inset 0 0 0 1px #0a7fb0}
+  .ck{display:flex}
+  .ck::after{content:"";position:absolute;inset:0}
+  .sheet .gl td.ckc{grid-column:span 3;flex-direction:row-reverse;justify-content:flex-end;gap:10px;min-height:48px;padding:6px 12px}
+  .sheet .gl td.ckc::before{font-size:14px}
+
+  /* importes del gasto */
+  .sheet .gl td.m{grid-column:span 3;width:auto;display:block!important}
+  .sheet .gl td.m input{text-align:right}
+  .sheet .gl select{margin-top:8px}
+  .sheet .gl .iva{width:100%;min-height:44px;margin-top:8px;justify-content:center;font-size:13.5px;border-radius:8px}
+  .sheet .gl td.tot{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#eef1f4;border-radius:8px;font-size:18px}
+  .sheet .gl td.tot::before{margin:0;font-size:14px}
+  #addG,#addPr{margin-top:6px;width:100%;min-height:48px;justify-content:center;font-size:15px;border-radius:8px;background:#fff;color:var(--ink);border-color:var(--campo)}
+
+  /* totales */
+  .sums{grid-template-columns:minmax(0,1fr) minmax(0,140px);gap:0 10px;max-width:none}
+  .sums>*{min-height:48px;display:flex;align-items:center;margin:0!important}
+  .sums>span{font-size:13px;line-height:1.3}
+  .sums output{justify-content:flex-end;min-width:0;font-size:16px}
+  .sums input{margin:4px 0!important;text-align:right}
+
+  /* firmas */
+  .sheet .sig{min-height:0;gap:8px;flex-wrap:wrap}
+  .sheet .sig img{height:64px;max-width:100%;flex:1 1 100%;object-fit:contain;border:1px solid var(--caja);border-radius:8px}
+  .sheet .sig button{flex:1 1 0;min-height:48px;justify-content:center;font-size:15px;border:1.5px dashed var(--campo);border-radius:8px}
+  .sigs{border:0;gap:12px}
+  .sigs>div{border:1px solid var(--caja)!important;border-radius:10px;overflow:hidden;padding-bottom:12px}
+  .sigs b{background:#eef1f4;padding:12px;font-size:14px;border-color:var(--caja)}
+  .sigs .sig{padding:12px}
+  .sheet .sigs input{width:calc(100% - 24px)!important;margin:0 12px}
+
+  /* resumen de distribución: cada renglón como lista de concepto y valor */
+  .sm .tw{overflow:visible;border:0}
+  .sm .tw table{display:block;min-width:0}
+  .sm .tw thead{display:none}
+  .sheet .sm .tw tr{gap:0;padding-bottom:6px}
+  .sheet .sm .tw tr::before{display:none}
+  .sheet .sm .tw td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0!important;padding:7px 0;font-size:14.5px;background:none;text-align:right;overflow-wrap:anywhere}
+  .sheet .sm .tw td::before{margin:0;text-align:left;font-family:var(--f-ui)}
+  .sheet .sm .tw td:first-child{margin:0 -12px 4px;padding:11px 12px;background:#eef1f4;border-bottom:1px solid var(--caja)!important;font-weight:700}
+  .sheet .sm .tw td:first-child::before{display:none}
+  .chk{min-height:48px;font-size:14.5px}.chk input{width:24px;height:24px;flex:none}
+
+  /* texto con formato */
+  .rt-tools{gap:6px;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rt-tools button{min-height:40px;justify-content:center;font-size:13.5px!important;border-radius:8px}
+  .rt{font-size:16px}
+  .bhead{flex-wrap:wrap;font-size:13.5px}
+  .bhead button{min-height:40px;padding:6px 12px;font-size:13.5px;border-radius:8px}
+
+  /* ventanas de firma y edición de imagen */
+  .dlg{align-content:start}
+  .dlg h2{font-size:18px}
+  .ed-tools,.ed-tools .grp{gap:8px}
+  .ed-tools .grp{width:100%}
+  .ed-tools .grp button:not(.sw){flex:1 1 auto;min-height:44px;justify-content:center;font-size:13.5px}
+  .sw{width:40px;height:40px;min-height:0}
+  .ed-layout{gap:14px;padding:12px}
+  .ed-layout .ed-field,.ed-layout .seg{flex:1 1 100%;min-width:0}
+  .ed-layout input[type=range]{height:40px}
+  .seg>div{gap:8px}
+  .seg button{flex:1 1 0;min-height:44px;justify-content:center;font-size:13.5px;padding:6px 4px}
+  .ed-field label,.seg>span{font-size:13.5px}
+  .row button,.row .btn{min-height:48px;font-size:15px;border-radius:8px}
+  .row .grow{flex:1 1 100%;margin:0}
+  .row .grow>button{width:100%}
+  .row .confirm{width:100%;font-size:15px}
+}
+@media (max-width:339px){.pf .pfc{grid-column:1/-1!important}}

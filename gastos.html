@@ -194,7 +194,7 @@ dialog::backdrop{background:rgba(10,20,30,.5)}
 dialog{overflow:auto}
 .touch-only{display:none!important}
 @media (any-pointer:coarse){.touch-only{display:inline-flex!important}.desk-only{display:none!important}span.touch-only{display:inline!important}}
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   .bar{position:static}
   .bar-in{gap:6px}
   .bar h1{width:100%}
@@ -254,7 +254,7 @@ dialog{overflow:auto}
 .rt.short{min-height:90px}
 #partBody textarea,#prBody textarea{field-sizing:content;min-height:1.7em;resize:none}
 .tw th{background:var(--head)}
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   .pf{grid-template-columns:1fr}
   .pfc{grid-column:auto!important;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid #e3e7eb;padding:6px 0}
   .band{justify-content:flex-start;flex-wrap:wrap;gap:6px;padding:4px 8px}
@@ -310,7 +310,7 @@ dialog{overflow:auto}
 .sm h3{margin:14px 0 6px;font:700 12.5px var(--f-ui)}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
 .chk input{width:20px;height:20px}
-@media (max-width:640px){
+@media (max-width:640px),(max-height:500px) and (pointer:coarse){
   .gh{grid-template-columns:1fr;justify-items:center}
   .gl table{min-width:0}
   .gl tr{padding-top:28px}
@@ -330,6 +330,7 @@ dialog{overflow:auto}
   .sm tr{display:table-row;border:0}.sm td{display:table-cell;border-right:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)!important;padding:4px 6px}
 }
 </style>
+<link rel="stylesheet" href="movil.css">
 
 </head>
 <body>
@@ -563,7 +564,7 @@ function recalc(){
   $('#f__total').textContent=money(c.tot);$('#tImp').textContent=money(c.imp);$('#tIva').textContent=money(c.iva);$('#tTot').textContent=money(c.tot);
   $('#lblDif').textContent=difLabel(c);$('#tDif').textContent=money(Math.abs(c.dif));
   const w=avisos(),el=$('#warns');el.hidden=!w.length;el.innerHTML=w.length?'<b>Revisa antes de exportar</b><ul>'+w.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':'';
-  $('#sumBox').innerHTML=tablas().map(t=>`<h3>${esc(t.title)}</h3><div class="tw"><table><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr${!t.noTotal&&i===t.rows.length-1?' class="tt"':''}>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+  $('#sumBox').innerHTML=tablas().map(t=>`<h3>${esc(t.title)}</h3><div class="tw"><table><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr${!t.noTotal&&i===t.rows.length-1?' class="tt"':''}>${r.map((v,j)=>`<td data-l="${esc(t.head[j])}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
 }
 const difLabel=c=>c.dif<0?'REEMBOLSAR AL EMPLEADO':'REEMBOLSAR A LA COMPAÑÍA';
 function renderSigs(){
