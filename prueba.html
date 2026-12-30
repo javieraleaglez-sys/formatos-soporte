@@ -382,6 +382,10 @@ dialog{overflow:auto}
         <button type="button" data-w="2" aria-pressed="true">Medio</button>
         <button type="button" data-w="3.5" aria-pressed="false">Grueso</button>
       </div>
+      <div class="grp" id="edRot" role="group" aria-label="Girar imagen">
+        <button type="button" id="edRotL" title="Girar 90° a la izquierda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/></svg> Girar izq.</button>
+        <button type="button" id="edRotR" title="Girar 90° a la derecha"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/></svg> Girar der.</button>
+      </div>
       <div class="grp">
         <button type="button" id="edUndo">Deshacer</button>
         <button type="button" id="edClear">Quitar marcas</button>
@@ -692,7 +696,7 @@ async function placeOnBoard(url,meta){
   let b=boardEls().pop();let slot=findSlot(b);
   if(!slot){syncBoards();S.boards.push('');renderBoards();b=boardEls().pop();slot=findSlot(b)||[3,2];}
   const f=makeBF(url,slot[0],slot[1],46);
-  if(meta){const im=f.querySelector('img');if(meta.orig)im.dataset.orig=meta.orig;if(meta.ann)im.dataset.ann=meta.ann;f.querySelector('figcaption').textContent=meta.cap||'';if(meta.cappos)f.dataset.cappos=meta.cappos;if(meta.capal)f.dataset.capal=meta.capal;}
+  if(meta){const im=f.querySelector('img');if(meta.orig)im.dataset.orig=meta.orig;if(meta.ann)im.dataset.ann=meta.ann;if(meta.rot)im.dataset.rot=meta.rot;f.querySelector('figcaption').textContent=meta.cap||'';if(meta.cappos)f.dataset.cappos=meta.cappos;if(meta.capal)f.dataset.capal=meta.capal;}
   b.append(f);
   await new Promise(r=>{const im=f.querySelector('img');if(im.complete)r();else{im.onload=r;im.onerror=r;}});clampIn(f);
 }
@@ -700,7 +704,7 @@ async function migrateRtFigs(){
   if(!rt.querySelector('img'))return;
   normalizeFigs();
   const figs=[...rt.querySelectorAll('figure')];if(!figs.length)return;
-  const metas=figs.map(f=>{const im=f.querySelector('img');return{src:im.src,orig:im.dataset.orig,ann:im.dataset.ann,cap:(f.querySelector('figcaption')?.textContent||'').trim(),cappos:f.dataset.cappos,capal:f.dataset.capal};});
+  const metas=figs.map(f=>{const im=f.querySelector('img');return{src:im.src,orig:im.dataset.orig,ann:im.dataset.ann,rot:im.dataset.rot,cap:(f.querySelector('figcaption')?.textContent||'').trim(),cappos:f.dataset.cappos,capal:f.dataset.capal};});
   selectFig(null);figs.forEach(f=>{const r=rowOf(f);f.remove();});cleanupRows();
   rt.querySelectorAll('.fig-row').forEach(r=>r.remove());
   syncRt();
@@ -806,13 +810,34 @@ function drawShape(g,s){
   }
   g.restore();
 }
-function redraw(){ex.drawImage(ed.base,0,0,edC.width,edC.height);ed.shapes.forEach(s=>drawShape(ex,s));if(ed.cur)drawShape(ex,ed.cur);}
+/* giro en pasos de 90°: la foto original se conserva y el ángulo se guarda en data-rot */
+function sizeCanvas(){const q=ed.rot%180!==0,w=ed.base.naturalWidth,h=ed.base.naturalHeight;edC.width=q?h:w;edC.height=q?w:h;}
+function drawBase(){const w=ed.base.naturalWidth,h=ed.base.naturalHeight;ex.save();ex.translate(edC.width/2,edC.height/2);ex.rotate(ed.rot*Math.PI/180);ex.drawImage(ed.base,-w/2,-h/2,w,h);ex.restore();}
+function rotateEd(dir){
+  if(!ed.base)return;ed.cur=null;mv=null;
+  const W=edC.width,H=edC.height,tp=(x,y)=>dir>0?[H-y,x]:[y,W-x];
+  ed.shapes.forEach(s=>{
+    if(s.t==='text'){ // el texto se mantiene horizontal: gira su centro
+      const b=shapeBox(s),pad=s.x1-b[0],tw=b[2]-b[0]-2*pad,[cx,cy]=tp(s.x1+tw/2,s.y1),fh=(b[3]-b[1])/2-pad;
+      s.x1=clamp(cx-tw/2,0,Math.max(0,H-tw));s.y1=clamp(cy,fh,Math.max(fh,W-fh));
+    }else{[s.x1,s.y1]=tp(s.x1,s.y1);[s.x2,s.y2]=tp(s.x2,s.y2);}
+  });
+  ed.rot=(ed.rot+(dir>0?90:270))%360;sizeCanvas();
+  // misma escala en la hoja: el ancho nuevo equivale al alto anterior
+  ed.gw=(ed.sizeTouched?+$('#edSize').value:ed.gw)*H/W;ed.sizeTouched=false;
+  const sw=edWidth();$('#edSize').value=Math.round(sw/5)*5;$('#edSizeOut').textContent=Math.round(sw)+'%';
+  redraw();$('#edHint').textContent='Imagen girada 90° a la '+(dir>0?'derecha':'izquierda')+'. Pulsa «Aplicar cambios» para conservar el giro.';
+}
+function edWidth(){return ed.sizeTouched?+$('#edSize').value:clamp(ed.gw,8,100);}
+$('#edRotL').onclick=()=>rotateEd(-1);
+$('#edRotR').onclick=()=>rotateEd(1);
+function redraw(){drawBase();ed.shapes.forEach(s=>drawShape(ex,s));if(ed.cur)drawShape(ex,ed.cur);}
 function openEd(fig){
   const img=fig.querySelector('img');const src=img.dataset.orig||img.src;
   let shapes=[];try{shapes=JSON.parse(img.dataset.ann||'[]');}catch(e){}
-  const b=new Image();b.onload=()=>{ed.fig=fig;ed.base=b;ed.shapes=shapes;ed.cur=null;edC.width=b.naturalWidth;edC.height=b.naturalHeight;$('#edCap').value=fig.querySelector('figcaption').textContent;
+  const b=new Image();b.onload=()=>{ed.fig=fig;ed.base=b;ed.shapes=shapes;ed.cur=null;ed.rot=ed.rot0=(+img.dataset.rot||0)%360;sizeCanvas();$('#edHint').textContent=HINTS[ed.tool];$('#edCap').value=fig.querySelector('figcaption').textContent;
     const isB=fig.classList.contains('bf');$('#edOrder').hidden=isB;
-    const g=isB?{w:parseFloat(fig.style.width)||40,x:parseFloat(fig.style.left)||0}:figGeom(fig);ed.x=g.x;$('#edSize').value=Math.round(g.w/5)*5;$('#edSizeOut').textContent=Math.round(g.w)+'%';
+    const g=isB?{w:parseFloat(fig.style.width)||40,x:parseFloat(fig.style.left)||0}:figGeom(fig);ed.x=g.x;ed.gw=g.w;$('#edSize').value=Math.round(g.w/5)*5;$('#edSizeOut').textContent=Math.round(g.w)+'%';
     setAlign(Math.abs(g.x)<0.6?'left':Math.abs(g.x-(100-g.w))<0.6?'right':Math.abs(g.x-(100-g.w)/2)<0.6?'center':null);ed.sizeTouched=false;
     setSeg('#edCapPos',fig.dataset.cappos||'below');setSeg('#edCapAl',fig.dataset.capal||'center');redraw();try{edDlg.showModal();}catch(e){edDlg.setAttribute('open','');}};b.src=src;
 }
@@ -867,18 +892,21 @@ edDlg.addEventListener('close',resetEdDel);resetEdDel();
 $('#edOk').onclick=()=>{
   const fig=ed.fig,img=fig.querySelector('img');ed.cur=null;redraw();
   if(!img.dataset.orig)img.dataset.orig=img.src;
-  if(ed.shapes.length){img.dataset.ann=JSON.stringify(ed.shapes);img.src=edC.toDataURL('image/jpeg',0.88);}
-  else{img.src=img.dataset.orig;delete img.dataset.ann;delete img.dataset.orig;}
+  const oldW=parseFloat(fig.style.width)||40,oldH=fig.offsetHeight,turned=(ed.rot-ed.rot0)%180!==0;
+  if(ed.rot)img.dataset.rot=ed.rot;else delete img.dataset.rot;
+  if(ed.shapes.length)img.dataset.ann=JSON.stringify(ed.shapes);else delete img.dataset.ann;
+  if(ed.shapes.length||ed.rot)img.src=edC.toDataURL('image/jpeg',0.88);
+  else{img.src=img.dataset.orig;delete img.dataset.orig;}
   const isB=fig.classList.contains('bf');
   if(isB){
-    const w=ed.sizeTouched?+$('#edSize').value:parseFloat(fig.style.width)||40;const x0=parseFloat(fig.style.left)||0;
+    const w=edWidth();const x0=(parseFloat(fig.style.left)||0)+(turned?(oldW-w)/2:0);
     fig.style.width=w+'%';fig.style.left=(edAl==='left'?0:edAl==='right'?100-w:edAl==='center'?(100-w)/2:clamp(x0,0,100-w))+'%';
     const cp=getSeg('#edCapPos')||'below',ca=getSeg('#edCapAl')||'center';
     if(cp==='above')fig.dataset.cappos='above';else delete fig.dataset.cappos;
     if(ca!=='center')fig.dataset.capal=ca;else delete fig.dataset.capal;
     fig.querySelector('figcaption').textContent=$('#edCap').value.trim();img.alt=$('#edCap').value.trim()||'Evidencia';
     edDlg.close();selectBF(null);
-    const done=()=>{clampIn(fig);syncBoards();say('Imagen actualizada.','ok');};
+    const done=()=>{const bh=fig.parentElement.clientHeight;if(turned&&bh)fig.style.top=((parseFloat(fig.style.top)||0)+(oldH-fig.offsetHeight)/2/bh*100)+'%';clampIn(fig);syncBoards();say('Imagen actualizada.','ok');};
     if(img.complete)requestAnimationFrame(done);else img.addEventListener('load',done,{once:true});
     return;
   }

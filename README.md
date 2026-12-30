@@ -10,7 +10,7 @@ Apps que funcionan **sin internet** para llenar, guardar y exportar tres formato
 
 | App | Archivo | Cómo se guarda |
 |---|---|---|
-| Windows | `Formatos-Soporte-Portable-1.1.0.exe` (no requiere instalar) o `Formatos-Soporte-Instalador-1.1.0.exe` | Ventana «Guardar como»: eliges carpeta, incluida tu carpeta de OneDrive sincronizada |
+| Windows | `Formatos-Soporte-Portable-1.2.0.exe` (no requiere instalar) o `Formatos-Soporte-Instalador-1.2.0.exe` | Ventana «Guardar como»: eliges carpeta, incluida tu carpeta de OneDrive sincronizada |
 | Android | `Formatos-Soporte-Android.apk` | Se guarda en **Documentos › Formatos Soporte** del teléfono; el botón «Enviar» lo manda a OneDrive, correo o WhatsApp (Word, PDF o .json) |
 
 En ambas apps:
@@ -18,6 +18,7 @@ En ambas apps:
 - **Borrador automático:** se guarda en el equipo. No se sube a ningún lado.
 - **Guardar / Abrir (.json):** sirve para pasar un formato a otro equipo o a otra persona.
 - **Exportar Word / PDF:** el Word sale en .docx y el PDF con el encabezado del formato en cada hoja (Minuta en A4, Prueba en carta, Cuenta de gastos en carta horizontal).
+- **Editar imágenes:** en las evidencias, «Editar imagen» permite marcar (flechas, figuras y texto), cambiar el tamaño y girar la foto 90° a la izquierda o a la derecha. La foto original se conserva.
 - **Reabrir un Word para modificarlo:** cada Word exportado lleva dentro los datos del formato. Con «Abrir» se carga de nuevo en la app para editarlo y volver a exportarlo. Los cambios hechos directamente en Word no se pasan a la app.
 
 ## Para qué sirve este repositorio
